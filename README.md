@@ -39,3 +39,10 @@ check ownership at the point where it applies an output.
 Use JDK 21 and run `sbt test package`. Set `STREAM_WORKER_TEST_JDBC` to test
 against a PostgreSQL database with the migration applied. The test accepts
 `PGUSER` and `PGPASSWORD`.
+
+## Releases
+
+GitHub Actions builds and tests the library with PostgreSQL on each pull request
+and on `main`. To release a new version, update `version` in `build.sbt`.
+After the tests pass on `main`, the release job publishes the exact tested JAR,
+its SHA-256, the POM and the database migration. Published versions are immutable.
