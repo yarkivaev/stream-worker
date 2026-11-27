@@ -2,6 +2,9 @@ ThisBuild / scalaVersion := "3.5.2"
 organization := "io.yarkivaev"
 name := "stream-worker"
 version := "0.1.0"
+licenses := Seq("MIT" -> url("https://opensource.org/license/mit"))
+homepage := Some(url("https://github.com/yarkivaev/stream-worker"))
+Compile / packageBin / mappings += baseDirectory.value / "LICENSE" -> "META-INF/LICENSE"
 
 libraryDependencies ++= Seq(
   "org.typelevel" %% "cats-effect" % "3.5.7",
