@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: worker_test
+          POSTGRES_PASSWORD: worker_test
+          POSTGRES_DB: worker_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U worker_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - run: docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U worker_test < db/001__stream_worker_checkpoint.sql
+      - run: sbt test package makePom
+        env:
+          PGUSER: worker_test
+          PGPASSWORD: worker_test
+          STREAM_WORKER_TEST_JDBC: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/worker_test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stream-worker
+          path: |
+            target/scala-3.5.2/stream-worker_3-*.jar
+            target/scala-3.5.2/stream-worker_3-*.pom
+            db/001__stream_worker_checkpoint.sql
